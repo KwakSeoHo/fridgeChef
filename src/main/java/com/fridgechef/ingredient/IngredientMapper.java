@@ -11,6 +11,8 @@ public interface IngredientMapper {
     /** 회원의 보관 중(ACTIVE) 식재료를 유통기한이 빠른 순으로 조회 */
     List<Ingredient> findActiveByMemberId(@Param("memberId") Long memberId);
 
+    int countActiveByMemberId(@Param("memberId") Long memberId);
+
     Ingredient findByIdAndMemberId(@Param("id") Long id, @Param("memberId") Long memberId);
 
     int insert(Ingredient ingredient);

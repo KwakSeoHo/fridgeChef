@@ -30,7 +30,7 @@ server:
 
 mybatis:
   mapper-locations: classpath:mapper/**/*.xml
-  type-aliases-package: com.fridgechef.member, com.fridgechef.ingredient
+  type-aliases-package: com.fridgechef.member, com.fridgechef.ingredient, com.fridgechef.recipe.log
   configuration:
     map-underscore-to-camel-case: true
     jdbc-type-for-null: VARCHAR

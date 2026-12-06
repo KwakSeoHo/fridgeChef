@@ -15,6 +15,13 @@
         ORDER BY expiry_date ASC, id ASC
     </select>
 
+    <select id="countActiveByMemberId" resultType="int">
+        SELECT COUNT(*)
+        FROM ingredient
+        WHERE member_id = #{memberId}
+          AND status = 'ACTIVE'
+    </select>
+
     <select id="findByIdAndMemberId" resultType="Ingredient">
         SELECT <include refid="columns"/>
         FROM ingredient
