@@ -34,6 +34,7 @@ cp src/main/resources/application-local.yml.example src/main/resources/applicati
 | `DB_PASSWORD` | DB 비밀번호 | |
 | `ANTHROPIC_API_KEY` | Claude API 키 | `sk-ant-...` |
 | `CLAUDE_MODEL` | (선택) 사용할 모델. 기본값 `claude-haiku-5-5` | |
+| `COOKIE_SECURE` | (선택) HTTPS로 배포하면 `true`. 기본값 `false` | |
 | `SPRING_PROFILES_ACTIVE` | (선택) 기본값 `local` | |
 | `PORT` | (선택) 기본값 `8080` | |
 
@@ -69,6 +70,16 @@ mvn spring-boot:run
 `storageLocation`: `FRIDGE`(냉장) / `FREEZER`(냉동) / `ROOM`(실온)
 `expiryStatus`: `EXPIRED`(만료, 회색) / `URGENT`(D-3 이내, 빨강) / `WARNING`(D-7 이내, 노랑) / `SAFE`(초록)
 임박 기준 일수는 `ExpiryPolicy` 상수 클래스에서 바꿀 수 있습니다.
+
+## 보안 관련 설정
+- 비밀번호: BCrypt 해시 저장, 72바이트(BCrypt 한도) 초과 시 가입 거부
+- 세션: 로그인 시 세션 재발급, 쿠키 `HttpOnly` + `SameSite=Lax` (+ HTTPS 배포 시 `COOKIE_SECURE=true`)
+- 데이터 접근: 모든 식재료 쿼리에 `member_id` 조건 → 다른 회원의 재료는 조회/수정/삭제 불가
+- SQL: MyBatis `#{}` 바인딩만 사용 (`${}` 사용 금지)
+- 화면: 사용자 입력과 AI 응답은 `escapeHtml` 후 출력, jQuery CDN은 `integrity`로 변조 검사
+- 응답 헤더: `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` (`SecurityHeaderFilter`)
+- 레시피 추천: 회원별 10초에 1번 (`RecipePolicy`), 서버 메모리 기준
+- 이미 DB를 만들었다면 `sql/drop.sql` → `sql/schema.sql` 순서로 다시 실행해야 문자열 컬럼이 글자(CHAR) 단위로 바뀝니다
 
 ## 폴더 구조
 

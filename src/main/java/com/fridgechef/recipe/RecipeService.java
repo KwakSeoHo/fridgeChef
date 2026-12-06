@@ -28,12 +28,14 @@ public class RecipeService {
 
     private final IngredientService ingredientService;
     private final ClaudeRecipeClient claudeRecipeClient;
+    private final RecipeRequestLimiter recipeRequestLimiter;
 
     public RecipeRecommendResponse recommend(Long memberId) {
         List<IngredientResponse> ingredients = ingredientService.getActiveIngredients(memberId);
         if (ingredients.isEmpty()) {
             throw new BusinessException(ErrorCode.NO_INGREDIENTS);
         }
+        recipeRequestLimiter.checkAndRecord(memberId);
         return claudeRecipeClient.requestRecipes(SYSTEM_PROMPT, buildUserPrompt(ingredients));
     }
 
