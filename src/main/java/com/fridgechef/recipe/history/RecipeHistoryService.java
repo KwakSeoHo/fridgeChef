@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -32,6 +33,9 @@ public class RecipeHistoryService {
         recommendation.setMemberId(memberId);
         recommendation.setIngredientKey(ingredientKey);
         recommendation.setUsedIngredients(usedIngredients);
+        // DB 기본값(SYSTIMESTAMP)은 DB 서버 시간대(UTC 등)를 따르므로 화면에 시간이 어긋나 보인다.
+        // 화면과 같은 기준이 되도록 애플리케이션 서버 시간으로 저장한다.
+        recommendation.setCreatedAt(LocalDateTime.now());
         recipeHistoryMapper.insertRecommendation(recommendation);
 
         for (int i = 0; i < recipes.size(); i++) {

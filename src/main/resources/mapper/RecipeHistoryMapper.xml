@@ -19,8 +19,8 @@
     </resultMap>
 
     <insert id="insertRecommendation" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
-        INSERT INTO recipe_recommendation (member_id, ingredient_key, used_ingredients)
-        VALUES (#{memberId}, #{ingredientKey}, #{usedIngredients})
+        INSERT INTO recipe_recommendation (member_id, ingredient_key, used_ingredients, created_at)
+        VALUES (#{memberId}, #{ingredientKey}, #{usedIngredients}, #{createdAt})
     </insert>
 
     <insert id="insertItem" useGeneratedKeys="true" keyProperty="id" keyColumn="id">

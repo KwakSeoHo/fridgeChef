@@ -14,6 +14,19 @@ spring:
     view:
       prefix: /WEB-INF/views/
       suffix: .jsp
+  # CSS/JS 주소에 파일 내용의 해시를 붙인다. (예: /js/app-3f2a....js)
+  # 파일이 바뀌면 주소도 바뀌므로 브라우저가 예전 파일을 캐시에서 꺼내 쓰는 문제가 없다.
+  # (WAR 안의 정적 파일은 수정 시각이 1980년으로 고정되어 브라우저가 변경을 알아채지 못한다)
+  web:
+    resources:
+      chain:
+        strategy:
+          content:
+            enabled: true
+            paths: /**
+      cache:
+        cachecontrol:
+          max-age: 365d   # 주소가 바뀌면 새로 받으므로 오래 캐시해도 안전
 
 server:
   port: ${PORT:8080}
@@ -23,6 +36,7 @@ server:
       force: true
     session:
       timeout: 60m
+      tracking-modes: cookie   # 세션 ID를 주소(;jsessionid=...)에 붙이지 않고 쿠키로만 주고받음
       cookie:
         http-only: true        # JavaScript에서 세션 쿠키를 읽지 못하게 함 (XSS로 세션 탈취 방지)
         same-site: lax         # 다른 사이트에서 보낸 요청에는 세션 쿠키를 붙이지 않음 (CSRF 완화)
