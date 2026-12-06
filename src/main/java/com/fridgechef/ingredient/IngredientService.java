@@ -1,5 +1,6 @@
 package com.fridgechef.ingredient;
 
+import com.fridgechef.common.constant.IngredientPolicy;
 import com.fridgechef.common.exception.BusinessException;
 import com.fridgechef.common.exception.ErrorCode;
 import com.fridgechef.ingredient.dto.IngredientRequest;
@@ -32,6 +33,9 @@ public class IngredientService {
 
     @Transactional
     public IngredientResponse create(Long memberId, IngredientRequest request) {
+        if (ingredientMapper.countActiveByMemberId(memberId) >= IngredientPolicy.MAX_INGREDIENTS_PER_MEMBER) {
+            throw new BusinessException(ErrorCode.INGREDIENT_LIMIT_EXCEEDED);
+        }
         Ingredient ingredient = new Ingredient();
         ingredient.setMemberId(memberId);
         ingredient.setStatus(IngredientStatus.ACTIVE);

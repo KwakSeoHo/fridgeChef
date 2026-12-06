@@ -79,6 +79,18 @@ mvn spring-boot:run
 - 화면: 사용자 입력과 AI 응답은 `escapeHtml` 후 출력, jQuery CDN은 `integrity`로 변조 검사
 - 응답 헤더: `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` (`SecurityHeaderFilter`)
 - 레시피 추천: 회원별 10초에 1번 (`RecipePolicy`), 서버 메모리 기준
+- 재료 등록: 회원당 보관 중인 재료 최대 200개 (`IngredientPolicy`)
+
+## AI 토큰 비용 방지
+기준값은 모두 `RecipePolicy` 상수에 있습니다.
+- 프롬프트에는 유통기한이 남은 재료를 임박한 순으로 최대 30개까지만 보냄
+- 응답 최대 토큰(max_tokens) 4,000
+- 회원당 하루 20번, 서비스 전체 하루 1,000번까지 추천 가능 (`recipe_request_log` 테이블 기준)
+- Claude API 대기 시간 60초, 실패 시 재시도 1번
+- 호출마다 `recipe_request_log`에 입력/출력 토큰 수를 기록 → 사용량 확인용
+- 코드와 별개로 Anthropic Console에서 월 사용 한도(spend limit)를 꼭 설정하세요
+
+이미 DB 테이블을 만든 경우, 데이터를 지우지 않고 `sql/migration/V2__recipe_request_log.sql` 만 실행하면 됩니다.
 - 이미 DB를 만들었다면 `sql/drop.sql` → `sql/schema.sql` 순서로 다시 실행해야 문자열 컬럼이 글자(CHAR) 단위로 바뀝니다
 
 ## 폴더 구조

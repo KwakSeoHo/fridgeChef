@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fridgechef.recipe.log.RecipeRequestLogMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO recipe_request_log (member_id, status, input_tokens, output_tokens, created_at)
+        VALUES (#{memberId}, #{status}, #{inputTokens}, #{outputTokens}, #{createdAt})
+    </insert>
+
+    <update id="updateResult">
+        UPDATE recipe_request_log
+        SET status = #{status},
+            input_tokens = #{inputTokens},
+            output_tokens = #{outputTokens}
+        WHERE id = #{id}
+    </update>
+
+    <select id="countByMemberSince" resultType="int">
+        SELECT COUNT(*)
+        FROM recipe_request_log
+        WHERE member_id = #{memberId}
+          AND created_at &gt;= #{since}
+    </select>
+
+    <select id="countAllSince" resultType="int">
+        SELECT COUNT(*)
+        FROM recipe_request_log
+        WHERE created_at &gt;= #{since}
+    </select>
+</mapper>
