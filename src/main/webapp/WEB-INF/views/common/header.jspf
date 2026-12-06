@@ -1,0 +1,8 @@
+<%@ page pageEncoding="UTF-8" %>
+<header class="app-header">
+    <a class="app-header__logo" href="/fridge">FridgeChef</a>
+    <div class="app-header__menu">
+        <span class="app-header__user" id="memberNickname"></span>
+        <button type="button" class="btn btn--text" id="logoutButton">로그아웃</button>
+    </div>
+</header>

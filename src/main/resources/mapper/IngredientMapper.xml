@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fridgechef.ingredient.IngredientMapper">
+
+    <sql id="columns">
+        id, member_id, name, quantity, storage_location, expiry_date,
+        status, consumed_at, created_at, updated_at
+    </sql>
+
+    <select id="findActiveByMemberId" resultType="Ingredient">
+        SELECT <include refid="columns"/>
+        FROM ingredient
+        WHERE member_id = #{memberId}
+          AND status = 'ACTIVE'
+        ORDER BY expiry_date ASC, id ASC
+    </select>
+
+    <select id="findByIdAndMemberId" resultType="Ingredient">
+        SELECT <include refid="columns"/>
+        FROM ingredient
+        WHERE id = #{id}
+          AND member_id = #{memberId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO ingredient (member_id, name, quantity, storage_location, expiry_date, status)
+        VALUES (#{memberId}, #{name}, #{quantity, jdbcType=VARCHAR}, #{storageLocation},
+                #{expiryDate}, #{status})
+    </insert>
+
+    <update id="update">
+        UPDATE ingredient
+        SET name = #{name},
+            quantity = #{quantity, jdbcType=VARCHAR},
+            storage_location = #{storageLocation},
+            expiry_date = #{expiryDate},
+            updated_at = SYSTIMESTAMP
+        WHERE id = #{id}
+          AND member_id = #{memberId}
+    </update>
+
+    <update id="consume">
+        UPDATE ingredient
+        SET status = 'CONSUMED',
+            consumed_at = SYSTIMESTAMP,
+            updated_at = SYSTIMESTAMP
+        WHERE id = #{id}
+          AND member_id = #{memberId}
+          AND status = 'ACTIVE'
+    </update>
+
+    <delete id="delete">
+        DELETE FROM ingredient
+        WHERE id = #{id}
+          AND member_id = #{memberId}
+    </delete>
+</mapper>
