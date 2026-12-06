@@ -1,0 +1,40 @@
+# 공통 설정. 비밀 값(DB 접속 정보, API 키)은 절대 여기 적지 않고 환경변수(${...})로만 참조한다.
+# 로컬 개발 시에는 application-local.yml(커밋 금지)에 실제 값을 넣고 local 프로필로 실행한다.
+spring:
+  application:
+    name: fridgechef
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
+  datasource:
+    driver-class-name: oracle.jdbc.OracleDriver
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  mvc:
+    view:
+      prefix: /WEB-INF/views/
+      suffix: .jsp
+
+server:
+  port: ${PORT:8080}
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+    session:
+      timeout: 60m
+      cookie:
+        http-only: true        # JavaScript에서 세션 쿠키를 읽지 못하게 함 (XSS로 세션 탈취 방지)
+        same-site: lax         # 다른 사이트에서 보낸 요청에는 세션 쿠키를 붙이지 않음 (CSRF 완화)
+        secure: ${COOKIE_SECURE:false}  # HTTPS로 배포할 때는 true
+
+mybatis:
+  mapper-locations: classpath:mapper/**/*.xml
+  type-aliases-package: com.fridgechef.member, com.fridgechef.ingredient
+  configuration:
+    map-underscore-to-camel-case: true
+    jdbc-type-for-null: VARCHAR
+
+claude:
+  api-key: ${ANTHROPIC_API_KEY}
+  model: ${CLAUDE_MODEL:claude-haiku-5-5}

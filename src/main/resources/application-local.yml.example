@@ -1,0 +1,12 @@
+# 이 파일을 복사해서 application-local.yml 로 이름을 바꾸고 실제 값을 넣으세요.
+#   cp src/main/resources/application-local.yml.example src/main/resources/application-local.yml
+# application-local.yml 은 .gitignore 에 등록되어 있어 커밋되지 않습니다.
+# (환경변수 DB_URL, DB_USERNAME, DB_PASSWORD, ANTHROPIC_API_KEY 를 직접 설정해도 됩니다)
+spring:
+  datasource:
+    url: jdbc:oracle:thin:@localhost:1521/FREEPDB1
+    username: YOUR_DB_USERNAME
+    password: YOUR_DB_PASSWORD
+
+claude:
+  api-key: YOUR_ANTHROPIC_API_KEY

@@ -1,0 +1,30 @@
+# 비밀 정보 (절대 커밋 금지)
+application-local.yml
+.env
+.env.*
+
+# 빌드 결과물
+target/
+build/
+out/
+*.war
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 로그
+*.log
+logs/

@@ -1,0 +1,456 @@
+/* ===== 기본 (모바일 우선) ===== */
+:root {
+    --color-primary: #2f7d5b;
+    --color-primary-dark: #236246;
+    --color-bg: #f5f6f3;
+    --color-card: #ffffff;
+    --color-text: #1f2421;
+    --color-sub: #6b736e;
+    --color-line: #e3e6e1;
+    --color-error: #d64545;
+
+    --badge-expired: #9aa09c;
+    --badge-urgent: #e0483e;
+    --badge-warning: #f2b632;
+    --badge-safe: #3a9b6b;
+
+    --radius: 12px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--color-text);
+    background: var(--color-bg);
+    -webkit-text-size-adjust: 100%;
+}
+
+a {
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+h1, h2, h3, p {
+    margin: 0;
+}
+
+.container {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+}
+
+.card {
+    background: var(--color-card);
+    border-radius: var(--radius);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+/* ===== 헤더 ===== */
+.app-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    padding: 0 16px;
+    background: var(--color-card);
+    border-bottom: 1px solid var(--color-line);
+}
+
+.app-header__logo {
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.app-header__menu {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--color-sub);
+}
+
+.page-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 8px 0 16px;
+}
+
+.page-title h1 {
+    font-size: 22px;
+}
+
+.page-desc {
+    margin-bottom: 16px;
+    color: var(--color-sub);
+}
+
+/* ===== 버튼 ===== */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    background: none;
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.btn--primary {
+    color: #fff;
+    background: var(--color-primary);
+}
+
+.btn--primary:hover:not(:disabled) {
+    background: var(--color-primary-dark);
+}
+
+.btn--ghost {
+    color: var(--color-sub);
+    border-color: var(--color-line);
+    background: var(--color-card);
+}
+
+.btn--text {
+    min-height: 32px;
+    padding: 0 8px;
+    color: var(--color-sub);
+    font-weight: 500;
+}
+
+.btn--small {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 13px;
+}
+
+.btn--block {
+    width: 100%;
+}
+
+/* ===== 폼 ===== */
+.form {
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+}
+
+.form__label {
+    margin: 12px 0 6px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.form__label:first-child {
+    margin-top: 0;
+}
+
+.form__input {
+    width: 100%;
+    height: 48px;
+    padding: 0 12px;
+    border: 1px solid var(--color-line);
+    border-radius: 10px;
+    font-size: 16px; /* 16px 미만이면 iOS에서 입력 시 화면이 확대된다 */
+    font-family: inherit;
+    background: #fff;
+}
+
+.form__input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+}
+
+.form__error {
+    min-height: 20px;
+    margin: 12px 0 4px;
+    font-size: 14px;
+    color: var(--color-error);
+}
+
+.form__actions {
+    display: flex;
+    gap: 8px;
+}
+
+.form__actions .btn {
+    flex: 1;
+}
+
+.radio-group {
+    display: flex;
+    gap: 8px;
+}
+
+.radio-group__item {
+    flex: 1;
+}
+
+.radio-group__item input {
+    position: absolute;
+    opacity: 0;
+}
+
+.radio-group__item span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    border: 1px solid var(--color-line);
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.radio-group__item input:checked + span {
+    color: #fff;
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+}
+
+/* ===== 로그인 / 회원가입 ===== */
+.auth {
+    max-width: 400px;
+    margin: 0 auto;
+    padding: 48px 16px;
+}
+
+.auth__title {
+    font-size: 28px;
+    text-align: center;
+    color: var(--color-primary);
+}
+
+.auth__desc {
+    margin: 4px 0 24px;
+    text-align: center;
+    color: var(--color-sub);
+}
+
+.auth .auth__title + .form {
+    margin-top: 24px;
+}
+
+.auth__link {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--color-sub);
+}
+
+/* ===== 내 냉장고 ===== */
+.recipe-banner {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 16px;
+    padding: 16px;
+    border-radius: var(--radius);
+    color: #fff;
+    background: linear-gradient(135deg, #2f7d5b, #4aa57a);
+}
+
+.recipe-banner span {
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+.tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    overflow-x: auto;
+}
+
+.tabs__item {
+    flex-shrink: 0;
+    height: 36px;
+    padding: 0 16px;
+    border: 1px solid var(--color-line);
+    border-radius: 18px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--color-sub);
+    background: var(--color-card);
+    cursor: pointer;
+}
+
+.tabs__item.is-active {
+    color: #fff;
+    border-color: var(--color-text);
+    background: var(--color-text);
+}
+
+.ingredient-list,
+.recipe-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ingredient-item {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px 16px;
+}
+
+.ingredient-item__main {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.ingredient-item__info {
+    min-width: 0;
+}
+
+.ingredient-item__name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--color-text);
+}
+
+.ingredient-item__meta {
+    font-size: 13px;
+    color: var(--color-sub);
+}
+
+.ingredient-item__actions {
+    display: flex;
+    gap: 8px;
+}
+
+.ingredient-item__actions .btn {
+    flex: 1;
+}
+
+.badge {
+    flex-shrink: 0;
+    min-width: 56px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    color: #fff;
+}
+
+.badge--expired { background: var(--badge-expired); }
+.badge--urgent { background: var(--badge-urgent); }
+.badge--warning { background: var(--badge-warning); color: #3d2e00; }
+.badge--safe { background: var(--badge-safe); }
+
+.empty {
+    padding: 40px 0;
+    text-align: center;
+    color: var(--color-sub);
+}
+
+/* ===== 레시피 ===== */
+.recipe-list {
+    margin-top: 16px;
+}
+
+.recipe {
+    padding: 18px;
+}
+
+.recipe__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.recipe__name {
+    font-size: 18px;
+}
+
+.recipe__time {
+    flex-shrink: 0;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-primary);
+    background: #e6f2ec;
+}
+
+.recipe__label {
+    margin: 12px 0 4px;
+    font-size: 14px;
+    color: var(--color-sub);
+}
+
+.recipe__ingredients,
+.recipe__steps {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.recipe__steps li + li {
+    margin-top: 4px;
+}
+
+.loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 32px 0;
+    color: var(--color-sub);
+}
+
+.loading[hidden] {
+    display: none;
+}
+
+.loading__spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid var(--color-line);
+    border-top-color: var(--color-primary);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ===== 태블릿/PC: 재료 카드를 한 줄로 ===== */
+@media (min-width: 600px) {
+    .ingredient-item {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .ingredient-item__actions .btn {
+        flex: none;
+    }
+}
