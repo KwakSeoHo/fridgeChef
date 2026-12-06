@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fridgechef.recipe.history.RecipeHistoryMapper">
+
+    <sql id="itemColumns">
+        i.id, i.recommendation_id, i.sort_order, i.name, i.cooking_minutes, i.ingredients, i.steps, i.favorite
+    </sql>
+
+    <!-- 목록 조회용: 추천 1건 + 그 안의 레시피들 -->
+    <resultMap id="recommendationWithItems" type="RecipeRecommendation">
+        <id property="id" column="id"/>
+        <result property="usedIngredients" column="used_ingredients"/>
+        <result property="createdAt" column="created_at"/>
+        <collection property="items" ofType="RecipeItem">
+            <id property="id" column="item_id"/>
+            <result property="name" column="item_name"/>
+            <result property="favorite" column="item_favorite"/>
+        </collection>
+    </resultMap>
+
+    <insert id="insertRecommendation" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO recipe_recommendation (member_id, ingredient_key, used_ingredients)
+        VALUES (#{memberId}, #{ingredientKey}, #{usedIngredients})
+    </insert>
+
+    <insert id="insertItem" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO recipe_item (recommendation_id, sort_order, name, cooking_minutes, ingredients, steps, favorite)
+        VALUES (#{recommendationId}, #{sortOrder}, #{name}, #{cookingMinutes}, #{ingredients}, #{steps}, 0)
+    </insert>
+
+    <select id="findRecentByMemberId" resultMap="recommendationWithItems">
+        SELECT r.id, r.used_ingredients, r.created_at,
+               i.id AS item_id, i.name AS item_name, i.favorite AS item_favorite
+        FROM (SELECT id, used_ingredients, created_at
+              FROM recipe_recommendation
+              WHERE member_id = #{memberId}
+              ORDER BY created_at DESC, id DESC
+              FETCH FIRST #{limit} ROWS ONLY) r
+        JOIN recipe_item i ON i.recommendation_id = r.id
+        ORDER BY r.created_at DESC, r.id DESC, i.sort_order ASC
+    </select>
+
+    <select id="findByIdAndMemberId" resultType="RecipeRecommendation">
+        SELECT id, member_id, ingredient_key, used_ingredients, created_at
+        FROM recipe_recommendation
+        WHERE id = #{id}
+          AND member_id = #{memberId}
+    </select>
+
+    <select id="findItemsByRecommendationId" resultType="RecipeItem">
+        SELECT <include refid="itemColumns"/>
+        FROM recipe_item i
+        WHERE i.recommendation_id = #{recommendationId}
+        ORDER BY i.sort_order ASC
+    </select>
+
+    <select id="findFavoriteItemsByMemberId" resultType="RecipeItem">
+        SELECT <include refid="itemColumns"/>
+        FROM recipe_item i
+        JOIN recipe_recommendation r ON r.id = i.recommendation_id
+        WHERE r.member_id = #{memberId}
+          AND i.favorite = 1
+        ORDER BY r.created_at DESC, i.sort_order ASC
+    </select>
+
+    <select id="findLatestIdByIngredientKey" resultType="long">
+        SELECT id
+        FROM recipe_recommendation
+        WHERE member_id = #{memberId}
+          AND ingredient_key = #{ingredientKey}
+        ORDER BY created_at DESC, id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findRecipeNamesByIngredientKey" resultType="string">
+        SELECT i.name
+        FROM recipe_item i
+        JOIN recipe_recommendation r ON r.id = i.recommendation_id
+        WHERE r.member_id = #{memberId}
+          AND r.ingredient_key = #{ingredientKey}
+        ORDER BY r.created_at DESC, i.sort_order ASC
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+
+    <!-- 본인 추천에 속한 레시피만 바꿀 수 있도록 member_id를 함께 확인한다 -->
+    <update id="updateFavorite">
+        UPDATE recipe_item
+        SET favorite = #{favorite}
+        WHERE id = #{itemId}
+          AND recommendation_id IN (SELECT id FROM recipe_recommendation WHERE member_id = #{memberId})
+    </update>
+
+    <delete id="deleteByIdAndMemberId">
+        DELETE FROM recipe_recommendation
+        WHERE id = #{id}
+          AND member_id = #{memberId}
+    </delete>
+</mapper>

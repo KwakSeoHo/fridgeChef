@@ -17,6 +17,7 @@
         <strong>오늘 뭐 먹지?</strong>
         <span>임박한 재료로 10분 레시피 추천받기 &rsaquo;</span>
     </a>
+    <a class="text-link" href="/recipes/history">지난 추천 · 즐겨찾기 보기 &rsaquo;</a>
 
     <nav class="tabs" id="storageTabs">
         <button type="button" class="tabs__item is-active" data-location="">전체</button>

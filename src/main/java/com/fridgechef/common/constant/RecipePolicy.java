@@ -26,6 +26,12 @@ public final class RecipePolicy {
     /** Claude API 호출 실패 시 재시도 횟수 (SDK 기본값 2 → 1) */
     public static final int API_MAX_RETRIES = 1;
 
+    /** 지난 추천 목록에 보여줄 최대 개수 (최근 것부터) */
+    public static final int HISTORY_LIST_SIZE = 50;
+
+    /** "다른 레시피 받기" 때 "이건 빼고 추천해줘"로 보내는 이전 레시피 이름 최대 개수 */
+    public static final int MAX_EXCLUDED_RECIPE_NAMES = 15;
+
     private RecipePolicy() {
     }
 }

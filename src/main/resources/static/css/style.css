@@ -442,6 +442,95 @@ h1, h2, h3, p {
     to { transform: rotate(360deg); }
 }
 
+.recipe__head .recipe__time {
+    margin-left: auto;
+}
+
+.favorite-button {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border: none;
+    font-size: 22px;
+    line-height: 1;
+    color: var(--badge-expired);
+    background: none;
+    cursor: pointer;
+}
+
+.favorite-button.is-active {
+    color: var(--badge-warning);
+}
+
+.notice {
+    margin: 8px 0 0;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    color: var(--color-primary-dark);
+    background: #e6f2ec;
+}
+
+.notice[hidden] {
+    display: none;
+}
+
+.text-link {
+    display: block;
+    margin: -8px 0 16px;
+    font-size: 14px;
+    text-align: right;
+}
+
+/* ===== 지난 추천 ===== */
+.history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.history-list[hidden],
+.recipe-list[hidden] {
+    display: none;
+}
+
+.history-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 16px;
+    color: var(--color-text);
+}
+
+.history-item__date {
+    font-size: 13px;
+    color: var(--color-sub);
+}
+
+.history-item__star {
+    margin-left: 6px;
+    color: var(--badge-warning);
+}
+
+.history-item__names {
+    font-size: 16px;
+}
+
+.history-item__ingredients {
+    overflow: hidden;
+    font-size: 13px;
+    color: var(--color-sub);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+#deleteHistoryButton {
+    margin-top: 16px;
+}
+
 /* ===== 태블릿/PC: 재료 카드를 한 줄로 ===== */
 @media (min-width: 600px) {
     .ingredient-item {

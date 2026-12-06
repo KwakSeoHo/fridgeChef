@@ -27,6 +27,16 @@ var Api = (function () {
         consumeIngredient: function (id) { return request('PATCH', '/api/ingredients/' + id + '/consume'); },
         deleteIngredient: function (id) { return request('DELETE', '/api/ingredients/' + id); },
 
-        recommendRecipes: function () { return request('POST', '/api/recipes/recommend'); }
+        // refresh=true: 같은 재료여도 저장된 추천 대신 새로 추천받기
+        recommendRecipes: function (refresh) {
+            return request('POST', '/api/recipes/recommend?refresh=' + (refresh === true));
+        },
+        getRecipeHistory: function () { return request('GET', '/api/recipes/history'); },
+        getRecipeHistoryDetail: function (id) { return request('GET', '/api/recipes/history/' + id); },
+        deleteRecipeHistory: function (id) { return request('DELETE', '/api/recipes/history/' + id); },
+        getFavoriteRecipes: function () { return request('GET', '/api/recipes/favorites'); },
+        setRecipeFavorite: function (id, favorite) {
+            return request('PATCH', '/api/recipes/items/' + id + '/favorite', { favorite: favorite });
+        }
     };
 })();
