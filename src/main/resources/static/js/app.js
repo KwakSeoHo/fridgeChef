@@ -180,14 +180,18 @@ $(function () {
         initHeader();
         $(document).on('click', '#recommendButton', function () {
             var $button = $(this).prop('disabled', true);
+            var refresh = $button.attr('data-refresh') === 'true';
             $('#loading').prop('hidden', false);
             $('#recipeError').text('');
+            $('#reusedNotice').prop('hidden', true);
             $('#recipeList').empty();
 
-            Api.recommendRecipes()
+            Api.recommendRecipes(refresh)
                 .done(function (res) {
                     renderRecipes(res.data.recipes);
-                    $button.text('다른 레시피 추천받기');
+                    showReusedNotice(res.data);
+                    // 한 번 받은 뒤에는 같은 재료여도 새로 받도록 refresh=true로 바꾼다.
+                    $button.attr('data-refresh', 'true').text('다른 레시피 받기');
                 })
                 .fail(function (xhr) { $('#recipeError').text(errorMessage(xhr)); })
                 .always(function () {
@@ -195,6 +199,23 @@ $(function () {
                     $button.prop('disabled', false);
                 });
         });
+    }
+
+    function showReusedNotice(detail) {
+        if (!detail.reused) {
+            return;
+        }
+        $('#reusedNotice')
+            .text(formatDateTime(detail.createdAt) + '에 같은 재료로 받았던 추천이에요. 다른 메뉴가 필요하면 "다른 레시피 받기"를 눌러주세요.')
+            .prop('hidden', false);
+    }
+
+    // "2026-12-06T08:10:00" -> "12월 6일 08:10"
+    function formatDateTime(value) {
+        var date = new Date(value);
+        var hh = ('0' + date.getHours()).slice(-2);
+        var mm = ('0' + date.getMinutes()).slice(-2);
+        return (date.getMonth() + 1) + '월 ' + date.getDate() + '일 ' + hh + ':' + mm;
     }
 
     function renderRecipes(recipes) {
@@ -213,12 +234,106 @@ $(function () {
             '  <div class="recipe__head">' +
             '    <h2 class="recipe__name">' + escapeHtml(recipe.name) + '</h2>' +
             '    <span class="recipe__time">' + escapeHtml(recipe.cookingMinutes) + '분</span>' +
+            '    ' + favoriteButtonHtml(recipe) +
             '  </div>' +
             '  <h3 class="recipe__label">재료</h3>' +
             '  <ul class="recipe__ingredients">' + ingredientsHtml + '</ul>' +
             '  <h3 class="recipe__label">만드는 법</h3>' +
             '  <ol class="recipe__steps">' + stepsHtml + '</ol>' +
             '</li>';
+    }
+
+    function favoriteButtonHtml(recipe) {
+        var activeClass = recipe.favorite ? ' is-active' : '';
+        var label = recipe.favorite ? '즐겨찾기 해제' : '즐겨찾기';
+        return '<button type="button" class="favorite-button js-favorite' + activeClass + '"' +
+            ' data-id="' + recipe.id + '" data-favorite="' + recipe.favorite + '"' +
+            ' aria-label="' + label + '">' + (recipe.favorite ? '★' : '☆') + '</button>';
+    }
+
+    // 레시피 추천, 지난 추천 상세, 즐겨찾기 화면 공통: 별 버튼으로 즐겨찾기 켜기/끄기
+    $(document).on('click', '.js-favorite', function () {
+        var $button = $(this);
+        var next = $button.attr('data-favorite') !== 'true';
+        Api.setRecipeFavorite($button.data('id'), next)
+            .done(function () {
+                $button.attr('data-favorite', String(next))
+                    .toggleClass('is-active', next)
+                    .attr('aria-label', next ? '즐겨찾기 해제' : '즐겨찾기')
+                    .text(next ? '★' : '☆');
+            })
+            .fail(showAlert);
+    });
+
+    // ===== 지난 추천 목록 / 즐겨찾기 =====
+
+    function initRecipeHistory() {
+        initHeader();
+        loadHistory();
+
+        $(document).on('click', '#historyTabs .tabs__item', function () {
+            $('#historyTabs .tabs__item').removeClass('is-active');
+            $(this).addClass('is-active');
+            if ($(this).data('tab') === 'favorites') {
+                loadFavorites();
+            } else {
+                loadHistory();
+            }
+        });
+    }
+
+    function loadHistory() {
+        $('#favoriteList').prop('hidden', true);
+        Api.getRecipeHistory().done(function (res) {
+            $('#historyList').html(res.data.map(historyItemHtml).join('')).prop('hidden', false);
+            showEmpty(res.data.length === 0, '아직 받은 추천이 없어요.');
+        });
+    }
+
+    function loadFavorites() {
+        $('#historyList').prop('hidden', true);
+        Api.getFavoriteRecipes().done(function (res) {
+            $('#favoriteList').html(res.data.map(recipeItemHtml).join('')).prop('hidden', false);
+            showEmpty(res.data.length === 0, '즐겨찾기한 레시피가 없어요. 레시피의 ☆를 눌러 저장해보세요.');
+        });
+    }
+
+    function showEmpty(isEmpty, message) {
+        $('#emptyMessage').text(message).prop('hidden', !isEmpty);
+    }
+
+    function historyItemHtml(history) {
+        var star = history.hasFavorite ? '<span class="history-item__star">★</span>' : '';
+        return '' +
+            '<li>' +
+            '  <a class="history-item card" href="/recipes/history/' + history.id + '">' +
+            '    <span class="history-item__date">' + escapeHtml(formatDateTime(history.createdAt)) + star + '</span>' +
+            '    <strong class="history-item__names">' + escapeHtml(history.recipeNames.join(' · ')) + '</strong>' +
+            '    <span class="history-item__ingredients">' + escapeHtml(history.usedIngredients) + '</span>' +
+            '  </a>' +
+            '</li>';
+    }
+
+    // ===== 지난 추천 상세 =====
+
+    function initRecipeHistoryDetail() {
+        initHeader();
+        var id = $('#historyDetail').data('id');
+        Api.getRecipeHistoryDetail(id)
+            .done(function (res) {
+                $('#historyMeta').text(formatDateTime(res.data.createdAt) + ' · 사용한 재료: ' + res.data.usedIngredients);
+                renderRecipes(res.data.recipes);
+            })
+            .fail(function (xhr) { $('#historyError').text(errorMessage(xhr)); });
+
+        $(document).on('click', '.js-delete-history', function () {
+            if (!confirm('이 추천 기록을 삭제할까요? 즐겨찾기한 레시피도 함께 삭제됩니다.')) {
+                return;
+            }
+            Api.deleteRecipeHistory($(this).data('id'))
+                .done(function () { location.href = '/recipes/history'; })
+                .fail(showAlert);
+        });
     }
 
     // ===== 화면별 초기화 =====
@@ -228,7 +343,9 @@ $(function () {
         'signup': initSignup,
         'fridge': initFridge,
         'ingredient-form': initIngredientForm,
-        'recipes': initRecipes
+        'recipes': initRecipes,
+        'recipe-history': initRecipeHistory,
+        'recipe-history-detail': initRecipeHistoryDetail
     };
     var init = pages[$('body').data('page')];
     if (init) {

@@ -65,7 +65,13 @@ mvn spring-boot:run
 | PUT | `/api/ingredients/{id}` | 식재료 수정 |
 | PATCH | `/api/ingredients/{id}/consume` | 소비 완료 처리 |
 | DELETE | `/api/ingredients/{id}` | 삭제 |
-| POST | `/api/recipes/recommend` | AI 레시피 추천 (5~10분, 1인분, 3개) |
+| POST | `/api/recipes/recommend` | AI 레시피 추천 (5~10분, 1인분, 3개). 지난번과 재료가 같으면 저장된 추천을 돌려줌 (`reused: true`) |
+| POST | `/api/recipes/recommend?refresh=true` | 다른 레시피 받기: 같은 재료로 받았던 레시피를 빼고 새로 추천 |
+| GET | `/api/recipes/history` | 지난 추천 목록 (최근 50개) |
+| GET | `/api/recipes/history/{id}` | 지난 추천 상세 |
+| DELETE | `/api/recipes/history/{id}` | 추천 기록 삭제 |
+| GET | `/api/recipes/favorites` | 즐겨찾기한 레시피 목록 |
+| PATCH | `/api/recipes/items/{id}/favorite` | 레시피 즐겨찾기 `{ favorite: true/false }` |
 
 `storageLocation`: `FRIDGE`(냉장) / `FREEZER`(냉동) / `ROOM`(실온)
 `expiryStatus`: `EXPIRED`(만료, 회색) / `URGENT`(D-3 이내, 빨강) / `WARNING`(D-7 이내, 노랑) / `SAFE`(초록)
@@ -90,7 +96,12 @@ mvn spring-boot:run
 - 호출마다 `recipe_request_log`에 입력/출력 토큰 수를 기록 → 사용량 확인용
 - 코드와 별개로 Anthropic Console에서 월 사용 한도(spend limit)를 꼭 설정하세요
 
-이미 DB 테이블을 만든 경우, 데이터를 지우지 않고 `sql/migration/V2__recipe_request_log.sql` 만 실행하면 됩니다.
+- 지난번과 같은 재료 조합(재료 이름 기준)으로 추천을 누르면 Claude를 호출하지 않고 저장된 추천을 보여줌 (비용 0, 하루 횟수 차감 없음)
+
+## DB 변경 이력 (이미 테이블을 만든 경우)
+데이터를 지우지 않고 아래 스크립트 중 아직 실행하지 않은 것만 순서대로 실행하면 됩니다.
+- `sql/migration/V2__recipe_request_log.sql`: 레시피 호출 기록
+- `sql/migration/V3__recipe_history.sql`: 레시피 추천 기록, 즐겨찾기
 - 이미 DB를 만들었다면 `sql/drop.sql` → `sql/schema.sql` 순서로 다시 실행해야 문자열 컬럼이 글자(CHAR) 단위로 바뀝니다
 
 ## 폴더 구조

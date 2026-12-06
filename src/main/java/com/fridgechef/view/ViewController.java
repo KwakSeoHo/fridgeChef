@@ -53,4 +53,15 @@ public class ViewController {
     public String recipes() {
         return "recipe/recommend";
     }
+
+    @GetMapping("/recipes/history")
+    public String recipeHistory() {
+        return "recipe/history";
+    }
+
+    @GetMapping("/recipes/history/{id}")
+    public String recipeHistoryDetail(@PathVariable Long id, Model model) {
+        model.addAttribute("historyId", id);
+        return "recipe/history-detail";
+    }
 }
