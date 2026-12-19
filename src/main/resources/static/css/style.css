@@ -43,7 +43,8 @@ h1, h2, h3, p {
 .container {
     max-width: 640px;
     margin: 0 auto;
-    padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+    /* 아래쪽은 하단 탭바(64px)에 가려지지 않도록 여백을 둔다 */
+    padding: 16px 16px calc(88px + env(safe-area-inset-bottom));
 }
 
 .card {
@@ -529,6 +530,237 @@ h1, h2, h3, p {
 
 #deleteHistoryButton {
     margin-top: 16px;
+}
+
+/* ===== 하단 탭바 ===== */
+.app-tabbar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 10;
+    display: flex;
+    height: calc(64px + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--color-line);
+    background: var(--color-card);
+}
+
+.app-tabbar__item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-sub);
+}
+
+.app-tabbar__icon {
+    font-size: 20px;
+    line-height: 1;
+    filter: grayscale(1);
+    opacity: 0.6;
+}
+
+.app-tabbar__item.is-active {
+    color: var(--color-primary);
+}
+
+.app-tabbar__item.is-active .app-tabbar__icon {
+    filter: none;
+    opacity: 1;
+}
+
+/* ===== 아래에서 올라오는 창 (장보기 담기, 냉장고에 넣기) ===== */
+.sheet {
+    width: 100%;
+    max-width: 640px;
+    max-height: 85vh;
+    margin: auto auto 0;
+    padding: 0;
+    border: none;
+    border-radius: 16px 16px 0 0;
+    background: var(--color-card);
+}
+
+.sheet::backdrop {
+    background: rgba(0, 0, 0, 0.4);
+}
+
+.sheet__body {
+    display: flex;
+    flex-direction: column;
+    padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+}
+
+.sheet__title {
+    font-size: 18px;
+}
+
+.sheet__desc {
+    margin: 4px 0 12px;
+    font-size: 14px;
+    color: var(--color-sub);
+}
+
+.candidate-list,
+.move-list,
+.shopping-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.candidate {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    cursor: pointer;
+}
+
+.candidate input,
+.shopping-item__main input {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    accent-color: var(--color-primary);
+}
+
+.candidate__text {
+    flex: 1;
+}
+
+.candidate__tag {
+    flex-shrink: 0;
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--color-sub);
+    background: var(--color-bg);
+}
+
+.candidate__tag--fridge {
+    color: var(--color-primary-dark);
+    background: #e6f2ec;
+}
+
+.recipe__shopping {
+    margin-top: 14px;
+}
+
+/* ===== 장보기 목록 ===== */
+.shopping-form {
+    display: flex;
+    gap: 8px;
+    padding: 12px;
+}
+
+.shopping-form__name {
+    flex: 1;
+    min-width: 0;
+}
+
+.shopping-form__quantity {
+    width: 80px;
+}
+
+.shopping-list {
+    margin-top: 4px;
+}
+
+.shopping-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 8px 8px 16px;
+}
+
+.shopping-item__main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    min-height: 44px;
+    cursor: pointer;
+}
+
+.shopping-item__info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.shopping-item__name {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.shopping-item__meta {
+    font-size: 13px;
+    color: var(--color-sub);
+}
+
+.shopping-item.is-checked {
+    opacity: 0.55;
+}
+
+.shopping-item.is-checked .shopping-item__name {
+    text-decoration: line-through;
+}
+
+.shopping-actions {
+    position: sticky;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.shopping-actions[hidden] {
+    display: none;
+}
+
+.shopping-actions .btn {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.shopping-actions .btn--primary {
+    flex: 1;
+}
+
+.move-list {
+    overflow-y: auto;
+}
+
+.move-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid var(--color-line);
+    box-shadow: none;
+}
+
+.move-item__row {
+    display: flex;
+    gap: 8px;
+}
+
+.move-item__row .form__input {
+    flex: 1;
+    min-width: 0;
+}
+
+.move-item__row .move-item__quantity {
+    flex: 0 0 90px;
 }
 
 /* ===== 태블릿/PC: 재료 카드를 한 줄로 ===== */

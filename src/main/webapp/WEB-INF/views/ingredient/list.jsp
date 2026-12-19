@@ -29,6 +29,7 @@
     <ul class="ingredient-list" id="ingredientList"></ul>
     <p class="empty" id="emptyMessage" hidden>등록된 재료가 없어요. 재료를 추가해보세요!</p>
 </main>
+<%@ include file="../common/tabbar.jspf" %>
 <%@ include file="../common/scripts.jspf" %>
 </body>
 </html>

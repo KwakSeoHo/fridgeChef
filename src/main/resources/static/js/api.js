@@ -37,6 +37,20 @@ var Api = (function () {
         getFavoriteRecipes: function () { return request('GET', '/api/recipes/favorites'); },
         setRecipeFavorite: function (id, favorite) {
             return request('PATCH', '/api/recipes/items/' + id + '/favorite', { favorite: favorite });
-        }
+        },
+
+        getShoppingItems: function () { return request('GET', '/api/shopping-items'); },
+        createShoppingItem: function (data) { return request('POST', '/api/shopping-items', data); },
+        checkShoppingItem: function (id, checked) {
+            return request('PATCH', '/api/shopping-items/' + id + '/check', { checked: checked });
+        },
+        deleteShoppingItem: function (id) { return request('DELETE', '/api/shopping-items/' + id); },
+        deleteCheckedShoppingItems: function () { return request('DELETE', '/api/shopping-items/checked'); },
+        // 레시피 재료 + 냉장고에 있는지(inFridge), 이미 목록에 있는지(inList)
+        getRecipeShoppingIngredients: function (recipeItemId) {
+            return request('GET', '/api/shopping-items/from-recipe/' + recipeItemId);
+        },
+        addShoppingFromRecipe: function (data) { return request('POST', '/api/shopping-items/from-recipe', data); },
+        moveShoppingToFridge: function (data) { return request('POST', '/api/shopping-items/move-to-fridge', data); }
     };
 })();

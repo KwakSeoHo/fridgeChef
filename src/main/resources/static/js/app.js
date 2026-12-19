@@ -35,6 +35,26 @@ $(function () {
         });
     }
 
+    // 화면(data-page) -> 하단 탭바에서 표시할 탭
+    var TAB_BY_PAGE = {
+        'fridge': 'fridge',
+        'ingredient-form': 'fridge',
+        'recipes': 'recipes',
+        'recipe-history': 'recipes',
+        'recipe-history-detail': 'recipes',
+        'shopping': 'shopping'
+    };
+
+    function markActiveTab() {
+        var tab = TAB_BY_PAGE[$('body').data('page')];
+        $('#appTabbar .app-tabbar__item[data-tab="' + tab + '"]').addClass('is-active');
+    }
+
+    // 장보기 담기 창, 냉장고에 넣기 창 공통: [취소]로 닫기
+    $(document).on('click', '.js-close-sheet', function () {
+        $(this).closest('dialog')[0].close();
+    });
+
     $(document).on('click', '#logoutButton', function () {
         Api.logout().always(function () {
             location.href = '/login';
@@ -240,6 +260,8 @@ $(function () {
             '  <ul class="recipe__ingredients">' + ingredientsHtml + '</ul>' +
             '  <h3 class="recipe__label">만드는 법</h3>' +
             '  <ol class="recipe__steps">' + stepsHtml + '</ol>' +
+            '  <button type="button" class="btn btn--ghost btn--small btn--block recipe__shopping js-add-shopping"' +
+            '          data-id="' + recipe.id + '">장보기에 담기</button>' +
             '</li>';
     }
 
@@ -264,6 +286,190 @@ $(function () {
             })
             .fail(showAlert);
     });
+
+    // ===== 레시피 재료 장보기에 담기 (레시피 추천, 지난 추천 상세, 즐겨찾기 화면 공통) =====
+
+    var recipeShopping = { recipeItemId: null, candidates: [] };
+
+    $(document).on('click', '.js-add-shopping', function () {
+        var recipeItemId = $(this).data('id');
+        var recipeName = $(this).closest('.recipe').find('.recipe__name').text();
+        Api.getRecipeShoppingIngredients(recipeItemId)
+            .done(function (res) {
+                recipeShopping = { recipeItemId: recipeItemId, candidates: res.data };
+                openRecipeShoppingSheet(recipeName);
+            })
+            .fail(showAlert);
+    });
+
+    function openRecipeShoppingSheet(recipeName) {
+        $('#recipeShoppingTitle').text(recipeName + ' 재료 담기');
+        $('#recipeShoppingError').text('');
+        $('#candidateList').html(recipeShopping.candidates.map(candidateItemHtml).join(''));
+        $('#recipeShoppingSheet')[0].showModal();
+    }
+
+    // 냉장고에 있거나 이미 목록에 있는 재료는 처음부터 체크하지 않는다.
+    function candidateItemHtml(candidate, index) {
+        var tag = '';
+        if (candidate.inList) {
+            tag = '<span class="candidate__tag">목록에 있음</span>';
+        } else if (candidate.inFridge) {
+            tag = '<span class="candidate__tag candidate__tag--fridge">냉장고에 있음</span>';
+        }
+        var checked = candidate.inFridge || candidate.inList ? '' : ' checked';
+        var disabled = candidate.inList ? ' disabled' : '';
+        return '' +
+            '<li>' +
+            '  <label class="candidate">' +
+            '    <input type="checkbox" class="js-candidate" data-index="' + index + '"' + checked + disabled + '>' +
+            '    <span class="candidate__text">' + escapeHtml(candidate.text) + '</span>' + tag +
+            '  </label>' +
+            '</li>';
+    }
+
+    $(document).on('submit', '#recipeShoppingForm', function (e) {
+        e.preventDefault();
+        var selected = $('#candidateList .js-candidate:checked').map(function () {
+            return recipeShopping.candidates[$(this).data('index')].text;
+        }).get();
+        if (selected.length === 0) {
+            $('#recipeShoppingError').text('담을 재료를 골라주세요.');
+            return;
+        }
+        Api.addShoppingFromRecipe({ recipeItemId: recipeShopping.recipeItemId, ingredients: selected })
+            .done(function (res) {
+                $('#recipeShoppingSheet')[0].close();
+                alert(res.message);
+            })
+            .fail(function (xhr) { $('#recipeShoppingError').text(errorMessage(xhr)); });
+    });
+
+    // ===== 장보기 목록 =====
+
+    var shoppingItems = [];
+
+    function initShopping() {
+        initHeader();
+        loadShoppingItems();
+
+        $(document).on('submit', '#shoppingForm', function (e) {
+            e.preventDefault();
+            var data = { name: $('#shoppingName').val(), quantity: $('#shoppingQuantity').val() };
+            Api.createShoppingItem(data)
+                .done(function () {
+                    $('#shoppingName').val('').trigger('focus');
+                    $('#shoppingQuantity').val('');
+                    $('#shoppingError').text('');
+                    loadShoppingItems();
+                })
+                .fail(function (xhr) { $('#shoppingError').text(errorMessage(xhr)); });
+        });
+
+        $(document).on('change', '.js-check-shopping', function () {
+            Api.checkShoppingItem($(this).data('id'), this.checked).done(loadShoppingItems).fail(showAlert);
+        });
+
+        $(document).on('click', '.js-delete-shopping', function () {
+            Api.deleteShoppingItem($(this).data('id')).done(loadShoppingItems).fail(showAlert);
+        });
+
+        $(document).on('click', '#clearCheckedButton', function () {
+            if (!confirm('체크한 항목을 목록에서 지울까요? (냉장고에는 넣지 않아요)')) {
+                return;
+            }
+            Api.deleteCheckedShoppingItems().done(loadShoppingItems).fail(showAlert);
+        });
+
+        $(document).on('click', '#openMoveButton', openMoveSheet);
+        $(document).on('submit', '#moveForm', submitMoveForm);
+    }
+
+    function loadShoppingItems() {
+        Api.getShoppingItems().done(function (res) {
+            shoppingItems = res.data;
+            renderShoppingItems();
+        });
+    }
+
+    function checkedShoppingItems() {
+        return shoppingItems.filter(function (item) { return item.checked; });
+    }
+
+    function renderShoppingItems() {
+        var checkedCount = checkedShoppingItems().length;
+        $('#shoppingList').html(shoppingItems.map(shoppingItemHtml).join(''));
+        $('#emptyMessage').prop('hidden', shoppingItems.length > 0);
+        $('#checkedCount').text(checkedCount);
+        $('#shoppingActions').prop('hidden', checkedCount === 0);
+    }
+
+    function shoppingItemHtml(item) {
+        var meta = [];
+        if (item.quantity) {
+            meta.push(escapeHtml(item.quantity));
+        }
+        if (item.recipeName) {
+            meta.push('레시피: ' + escapeHtml(item.recipeName));
+        }
+        var metaHtml = meta.length ? '<span class="shopping-item__meta">' + meta.join(' · ') + '</span>' : '';
+        return '' +
+            '<li class="shopping-item card' + (item.checked ? ' is-checked' : '') + '">' +
+            '  <label class="shopping-item__main">' +
+            '    <input type="checkbox" class="js-check-shopping" data-id="' + item.id + '"' +
+            (item.checked ? ' checked' : '') + '>' +
+            '    <span class="shopping-item__info">' +
+            '      <span class="shopping-item__name">' + escapeHtml(item.name) + '</span>' + metaHtml +
+            '    </span>' +
+            '  </label>' +
+            '  <button type="button" class="btn btn--text js-delete-shopping" data-id="' + item.id + '">삭제</button>' +
+            '</li>';
+    }
+
+    // 사용자 입력값이 들어가므로 HTML 문자열이 아니라 .val()로 채운다.
+    function moveItemElement(item) {
+        var $storage = $('<select class="form__input js-move-storage" aria-label="보관 위치">')
+            .html($('#storageOptions').html());
+        return $('<li class="move-item card">').attr('data-id', item.id).append(
+            $('<div class="move-item__row">').append(
+                $('<input type="text" class="form__input js-move-name" maxlength="50" aria-label="재료 이름">')
+                    .val(item.name),
+                $('<input type="text" class="form__input move-item__quantity js-move-quantity" maxlength="30"' +
+                    ' placeholder="수량" aria-label="수량">').val(item.quantity || '')
+            ),
+            $('<div class="move-item__row">').append(
+                $storage,
+                $('<input type="date" class="form__input js-move-expiry" aria-label="유통기한">')
+            )
+        );
+    }
+
+    function openMoveSheet() {
+        $('#moveError').text('');
+        $('#moveList').empty().append(checkedShoppingItems().map(moveItemElement));
+        $('#moveSheet')[0].showModal();
+    }
+
+    function submitMoveForm(e) {
+        e.preventDefault();
+        var items = $('#moveList .move-item').map(function () {
+            var $row = $(this);
+            return {
+                id: $row.data('id'),
+                name: $row.find('.js-move-name').val(),
+                quantity: $row.find('.js-move-quantity').val(),
+                storageLocation: $row.find('.js-move-storage').val(),
+                expiryDate: $row.find('.js-move-expiry').val() || null
+            };
+        }).get();
+        Api.moveShoppingToFridge({ items: items })
+            .done(function (res) {
+                $('#moveSheet')[0].close();
+                alert(res.message);
+                loadShoppingItems();
+            })
+            .fail(function (xhr) { $('#moveError').text(errorMessage(xhr)); });
+    }
 
     // ===== 지난 추천 목록 / 즐겨찾기 =====
 
@@ -345,8 +551,10 @@ $(function () {
         'ingredient-form': initIngredientForm,
         'recipes': initRecipes,
         'recipe-history': initRecipeHistory,
-        'recipe-history-detail': initRecipeHistoryDetail
+        'recipe-history-detail': initRecipeHistoryDetail,
+        'shopping': initShopping
     };
+    markActiveTab();
     var init = pages[$('body').data('page')];
     if (init) {
         init();

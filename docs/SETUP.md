@@ -72,6 +72,14 @@ mvn spring-boot:run
 | DELETE | `/api/recipes/history/{id}` | 추천 기록 삭제 |
 | GET | `/api/recipes/favorites` | 즐겨찾기한 레시피 목록 |
 | PATCH | `/api/recipes/items/{id}/favorite` | 레시피 즐겨찾기 `{ favorite: true/false }` |
+| GET | `/api/shopping-items` | 내 장보기 목록 (안 산 항목 먼저) |
+| POST | `/api/shopping-items` | 장보기 목록에 추가 `{ name, quantity }` (같은 이름의 안 산 항목이 있으면 409) |
+| GET | `/api/shopping-items/from-recipe/{recipeItemId}` | 레시피 재료 + 냉장고에 있는지(`inFridge`), 이미 목록에 있는지(`inList`) |
+| POST | `/api/shopping-items/from-recipe` | 레시피 재료 담기 `{ recipeItemId, ingredients: [...] }` (이미 있는 재료는 건너뜀) |
+| PATCH | `/api/shopping-items/{id}/check` | 체크/해제 `{ checked: true/false }` |
+| DELETE | `/api/shopping-items/{id}` | 항목 삭제 |
+| DELETE | `/api/shopping-items/checked` | 체크한 항목 모두 삭제 |
+| POST | `/api/shopping-items/move-to-fridge` | 냉장고에 넣기 `{ items: [{ id, name, quantity, storageLocation, expiryDate }] }` → 식재료로 등록하고 장보기 목록에서 삭제 (한 트랜잭션) |
 
 `storageLocation`: `FRIDGE`(냉장) / `FREEZER`(냉동) / `ROOM`(실온)
 `expiryStatus`: `EXPIRED`(만료, 회색) / `URGENT`(D-3 이내, 빨강) / `WARNING`(D-7 이내, 노랑) / `SAFE`(초록)
@@ -86,6 +94,7 @@ mvn spring-boot:run
 - 응답 헤더: `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` (`SecurityHeaderFilter`)
 - 레시피 추천: 회원별 10초에 1번 (`RecipePolicy`), 서버 메모리 기준
 - 재료 등록: 회원당 보관 중인 재료 최대 200개 (`IngredientPolicy`)
+- 장보기 목록: 회원당 최대 100개 (`ShoppingPolicy`), 모든 쿼리에 `member_id` 조건, 레시피에서 담을 때 본인 추천인지 확인
 
 ## AI 토큰 비용 방지
 기준값은 모두 `RecipePolicy` 상수에 있습니다.
@@ -102,6 +111,7 @@ mvn spring-boot:run
 데이터를 지우지 않고 아래 스크립트 중 아직 실행하지 않은 것만 순서대로 실행하면 됩니다.
 - `sql/migration/V2__recipe_request_log.sql`: 레시피 호출 기록
 - `sql/migration/V3__recipe_history.sql`: 레시피 추천 기록, 즐겨찾기
+- `sql/migration/V4__shopping_item.sql`: 장보기 목록
 - 이미 DB를 만들었다면 `sql/drop.sql` → `sql/schema.sql` 순서로 다시 실행해야 문자열 컬럼이 글자(CHAR) 단위로 바뀝니다
 
 ## 폴더 구조
@@ -112,6 +122,7 @@ src/main/java/com/fridgechef
 ├── member       회원가입/로그인 (Controller → Service → Mapper)
 ├── ingredient   식재료 CRUD, D-Day 계산
 ├── recipe       Claude API 레시피 추천
+├── shopping     장보기 목록, 냉장고에 넣기
 └── view         JSP 화면 컨트롤러 (데이터는 화면에서 REST API로 조회)
 src/main/resources
 ├── mapper       MyBatis XML

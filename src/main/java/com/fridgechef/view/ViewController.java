@@ -49,6 +49,12 @@ public class ViewController {
         return "ingredient/form";
     }
 
+    @GetMapping("/shopping")
+    public String shopping(Model model) {
+        model.addAttribute("storageLocations", StorageLocation.values());
+        return "shopping/list";
+    }
+
     @GetMapping("/recipes")
     public String recipes() {
         return "recipe/recommend";

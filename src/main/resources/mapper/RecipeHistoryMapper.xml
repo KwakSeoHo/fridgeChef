@@ -54,6 +54,14 @@
         ORDER BY i.sort_order ASC
     </select>
 
+    <select id="findItemByIdAndMemberId" resultType="RecipeItem">
+        SELECT <include refid="itemColumns"/>
+        FROM recipe_item i
+        JOIN recipe_recommendation r ON r.id = i.recommendation_id
+        WHERE i.id = #{itemId}
+          AND r.member_id = #{memberId}
+    </select>
+
     <select id="findFavoriteItemsByMemberId" resultType="RecipeItem">
         SELECT <include refid="itemColumns"/>
         FROM recipe_item i

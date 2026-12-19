@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fridgechef.shopping.ShoppingItemMapper">
+
+    <sql id="columns">
+        s.id, s.member_id, s.name, s.quantity, s.checked, s.source, s.recipe_item_id, s.created_at, s.updated_at
+    </sql>
+
+    <select id="findByMemberId" resultType="ShoppingItem">
+        SELECT <include refid="columns"/>, ri.name AS recipe_name
+        FROM shopping_item s
+        LEFT JOIN recipe_item ri ON ri.id = s.recipe_item_id
+        WHERE s.member_id = #{memberId}
+        ORDER BY s.checked ASC, s.id DESC
+    </select>
+
+    <select id="countByMemberId" resultType="int">
+        SELECT COUNT(*)
+        FROM shopping_item
+        WHERE member_id = #{memberId}
+    </select>
+
+    <select id="findUncheckedNames" resultType="string">
+        SELECT name
+        FROM shopping_item
+        WHERE member_id = #{memberId}
+          AND checked = 0
+    </select>
+
+    <select id="findByIdAndMemberId" resultType="ShoppingItem">
+        SELECT <include refid="columns"/>, ri.name AS recipe_name
+        FROM shopping_item s
+        LEFT JOIN recipe_item ri ON ri.id = s.recipe_item_id
+        WHERE s.id = #{id}
+          AND s.member_id = #{memberId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO shopping_item (member_id, name, quantity, checked, source, recipe_item_id)
+        VALUES (#{memberId}, #{name}, #{quantity, jdbcType=VARCHAR}, 0, #{source},
+                #{recipeItemId, jdbcType=NUMERIC})
+    </insert>
+
+    <update id="updateChecked">
+        UPDATE shopping_item
+        SET checked = #{checked},
+            updated_at = SYSTIMESTAMP
+        WHERE id = #{id}
+          AND member_id = #{memberId}
+    </update>
+
+    <delete id="deleteByIdAndMemberId">
+        DELETE FROM shopping_item
+        WHERE id = #{id}
+          AND member_id = #{memberId}
+    </delete>
+
+    <delete id="deleteChecked">
+        DELETE FROM shopping_item
+        WHERE member_id = #{memberId}
+          AND checked = 1
+    </delete>
+</mapper>
