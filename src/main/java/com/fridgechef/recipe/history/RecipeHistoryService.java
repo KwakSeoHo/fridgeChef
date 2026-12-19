@@ -79,6 +79,16 @@ public class RecipeHistoryService {
                 .toList();
     }
 
+    /** 본인 추천에 속한 레시피 1개. 장보기에 재료를 담을 때 쓴다 */
+    @Transactional(readOnly = true)
+    public SavedRecipeResponse getRecipe(Long memberId, Long itemId) {
+        RecipeItem item = recipeHistoryMapper.findItemByIdAndMemberId(itemId, memberId);
+        if (item == null) {
+            throw new BusinessException(ErrorCode.RECIPE_NOT_FOUND);
+        }
+        return toSavedRecipe(item);
+    }
+
     @Transactional
     public void updateFavorite(Long memberId, Long itemId, boolean favorite) {
         if (recipeHistoryMapper.updateFavorite(itemId, memberId, favorite ? 1 : 0) == 0) {

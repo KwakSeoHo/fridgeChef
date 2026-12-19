@@ -19,6 +19,9 @@ public interface RecipeHistoryMapper {
 
     List<RecipeItem> findItemsByRecommendationId(@Param("recommendationId") Long recommendationId);
 
+    /** 본인 추천에 속한 레시피 1개 (없거나 다른 회원 것이면 null) */
+    RecipeItem findItemByIdAndMemberId(@Param("itemId") Long itemId, @Param("memberId") Long memberId);
+
     List<RecipeItem> findFavoriteItemsByMemberId(@Param("memberId") Long memberId);
 
     /** 같은 재료 조합으로 받은 가장 최근 추천의 ID (없으면 null) */

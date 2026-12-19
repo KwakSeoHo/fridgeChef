@@ -22,6 +22,8 @@
     <ul class="recipe-list" id="favoriteList" hidden></ul>
     <p class="empty" id="emptyMessage" hidden></p>
 </main>
+<%@ include file="../common/recipe-shopping-sheet.jspf" %>
+<%@ include file="../common/tabbar.jspf" %>
 <%@ include file="../common/scripts.jspf" %>
 </body>
 </html>

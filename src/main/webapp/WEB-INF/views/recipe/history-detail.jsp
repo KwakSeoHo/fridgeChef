@@ -20,6 +20,8 @@
     <button type="button" class="btn btn--ghost btn--block js-delete-history" id="deleteHistoryButton"
             data-id="${historyId}">이 기록 삭제</button>
 </main>
+<%@ include file="../common/recipe-shopping-sheet.jspf" %>
+<%@ include file="../common/tabbar.jspf" %>
 <%@ include file="../common/scripts.jspf" %>
 </body>
 </html>

@@ -1,0 +1,14 @@
+<%@ page pageEncoding="UTF-8" %>
+<%-- 레시피 카드의 [장보기에 담기]를 누르면 열리는 창. 재료 목록은 app.js가 채운다. --%>
+<dialog class="sheet" id="recipeShoppingSheet">
+    <form class="sheet__body" id="recipeShoppingForm" novalidate>
+        <h2 class="sheet__title" id="recipeShoppingTitle">장보기에 담기</h2>
+        <p class="sheet__desc">냉장고에 있는 재료는 체크를 빼두었어요. 살 재료만 골라주세요.</p>
+        <ul class="candidate-list" id="candidateList"></ul>
+        <p class="form__error" id="recipeShoppingError"></p>
+        <div class="form__actions">
+            <button type="button" class="btn btn--ghost js-close-sheet">취소</button>
+            <button type="submit" class="btn btn--primary">담기</button>
+        </div>
+    </form>
+</dialog>

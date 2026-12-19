@@ -42,6 +42,7 @@
         </div>
     </form>
 </main>
+<%@ include file="../common/tabbar.jspf" %>
 <%@ include file="../common/scripts.jspf" %>
 </body>
 </html>

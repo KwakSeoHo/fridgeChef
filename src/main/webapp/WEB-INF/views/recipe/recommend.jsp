@@ -25,6 +25,8 @@
 
     <ul class="recipe-list" id="recipeList"></ul>
 </main>
+<%@ include file="../common/recipe-shopping-sheet.jspf" %>
+<%@ include file="../common/tabbar.jspf" %>
 <%@ include file="../common/scripts.jspf" %>
 </body>
 </html>

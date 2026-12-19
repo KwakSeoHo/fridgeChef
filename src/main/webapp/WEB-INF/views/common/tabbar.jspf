@@ -1,0 +1,13 @@
+<%@ page pageEncoding="UTF-8" %>
+<%-- 로그인 후 화면 하단 탭바. 현재 탭 표시(is-active)는 app.js가 body의 data-page를 보고 붙인다. --%>
+<nav class="app-tabbar" id="appTabbar">
+    <a class="app-tabbar__item" href="/fridge" data-tab="fridge">
+        <span class="app-tabbar__icon" aria-hidden="true">🧊</span>냉장고
+    </a>
+    <a class="app-tabbar__item" href="/recipes" data-tab="recipes">
+        <span class="app-tabbar__icon" aria-hidden="true">🍳</span>레시피
+    </a>
+    <a class="app-tabbar__item" href="/shopping" data-tab="shopping">
+        <span class="app-tabbar__icon" aria-hidden="true">🛒</span>장보기
+    </a>
+</nav>
